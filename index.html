@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Справочник англицизмов</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f4f6fa;
+    color: #1f2937;
+    line-height: 1.5;
+    padding: 24px 16px 60px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    color: #1e3a8a;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: #64748b;
+    font-size: 1rem;
+  }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    background: #fff;
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  }
+
+  .controls input {
+    flex: 1 1 280px;
+    padding: 12px 16px;
+    font-size: 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .controls input:focus { border-color: #3b82f6; }
+
+  .counter {
+    align-self: center;
+    font-size: .9rem;
+    color: #64748b;
+    white-space: nowrap;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    border-left: 4px solid #3b82f6;
+    transition: transform .15s, box-shadow .15s;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,.1);
+  }
+
+  .card .num {
+    font-size: .75rem;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: .5px;
+  }
+
+  .card .term {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+
+  .card .meaning {
+    font-size: .95rem;
+    color: #334155;
+    flex: 1;
+  }
+
+  .card .analog {
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+    font-size: .9rem;
+    color: #065f46;
+    font-weight: 600;
+  }
+
+  .card .analog::before {
+    content: "→ русский аналог: ";
+    font-weight: 400;
+    color: #64748b;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 40px;
+    color: #94a3b8;
+    display: none;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: .85rem;
+    color: #94a3b8;
+  }
+
+  mark {
+    background: #fef08a;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.5rem; }
+    .card .term { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Справочник англицизмов</h1>
+    <p>30 часто используемых заимствований с объяснением и русским аналогом</p>
+  </header>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="Поиск по слову, значению или аналогу…">
+    <span class="counter" id="counter"></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">Ничего не найдено 😕</div>
+
+  <footer>Данные: справочник англицизмов · сделано для быстрого поиска</footer>
+</div>
+
+<script>
+  const data = [
+    { term: "Аккаунт", meaning: "Учётная запись пользователя в интернете, дающая доступ к сервису", analog: "Учётная запись" },
+    { term: "Блог", meaning: "Личный онлайн-дневник, где автор регулярно публикует записи", analog: "Дневник, интернет-журнал" },
+    { term: "Бонус", meaning: "Дополнительная выгода или премия, которую получают сверх основного", analog: "Премия, надбавка" },
+    { term: "Бренд-бук", meaning: "Свод правил и стандартов оформления торговой марки", analog: "Книга стандартов марки" },
+    { term: "Бэкграунд", meaning: "Фон события или предыстория, помогающая понять ситуацию", analog: "Предыстория, фон" },
+    { term: "Воркшоп", meaning: "Практическое обучающее мероприятие, где участники решают задачи", analog: "Практикум" },
+    { term: "Гаджет", meaning: "Небольшое электронное устройство для повседневных задач", analog: "Устройство, прибор" },
+    { term: "Геймер", meaning: "Человек, который регулярно играет в компьютерные игры", analog: "Игрок" },
+    { term: "Грант", meaning: "Денежная поддержка проекта или исследования на конкурсной основе", analog: "Субсидия, дотация" },
+    { term: "Дайджест", meaning: "Краткий обзор новостей или подборка материалов по теме", analog: "Обзор, подборка" },
+    { term: "Дисконт", meaning: "Скидка, уменьшающая цену товара или услуги", analog: "Скидка" },
+    { term: "Имидж", meaning: "Сложившийся образ человека или компании в глазах окружающих", analog: "Образ, облик" },
+    { term: "Инсайт", meaning: "Внезапное озарение или понимание сути проблемы", analog: "Озарение, догадка" },
+    { term: "Кастомизация", meaning: "Настройка продукта под индивидуальные требования пользователя", analog: "Персонализация, подгонка" },
+    { term: "Коворкинг", meaning: "Совместное рабочее пространство, которое снимают разные люди", analog: "Общий офис" },
+    { term: "Контент", meaning: "Содержание сайта, включая тексты, изображения и видео", analog: "Содержание, наполнение" },
+    { term: "Краудфандинг", meaning: "Сбор средств на проект через интернет от большого числа людей", analog: "Народный сбор средств" },
+    { term: "Лендинг", meaning: "Одностраничный сайт, созданный для привлечения клиентов", analog: "Посадочная страница" },
+    { term: "Локация", meaning: "Место, где происходит событие или находится объект", analog: "Место, расположение" },
+    { term: "Мессенджер", meaning: "Программа для обмена сообщениями через интернет", analog: "Программа для сообщений" },
+    { term: "Ноу-хау", meaning: "Уникальное знание или технология, дающая преимущество", analog: "Секрет производства" },
+    { term: "Онлайн", meaning: "Режим работы в реальном времени через интернет", analog: "В сети, на связи" },
+    { term: "Офлайн", meaning: "Режим работы без подключения к интернету", analog: "Вне сети" },
+    { term: "Пиар", meaning: "Создание положительного образа человека или компании", analog: "Связи с общественностью" },
+    { term: "Плейлист", meaning: "Список музыкальных треков, собранных в определённом порядке", analog: "Список композиций" },
+    { term: "Провайдер", meaning: "Компания, которая предоставляет доступ к интернету или связи", analog: "Поставщик" },
+    { term: "Релиз", meaning: "Официальный выпуск продукта, программы или фильма", analog: "Выпуск, выход" },
+    { term: "Роуминг", meaning: "Связь за пределами сети своего оператора, обычно за границей", analog: "Зарубежная связь" },
+    { term: "Скилл", meaning: "Навык или умение, которое человек развивает практикой", analog: "Навык, умение" },
+    { term: "Уикенд", meaning: "Выходные дни, обычно суббота и воскресенье", analog: "Выходные" }
+  ];
+
+  const grid = document.getElementById("grid");
+  const search = document.getElementById("search");
+  const counter = document.getElementById("counter");
+  const empty = document.getElementById("empty");
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  function highlight(text, query) {
+    if (!query) return escapeHtml(text);
+    const q = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return escapeHtml(text).replace(new RegExp(q, "gi"), m => `<mark>${m}</mark>`);
+  }
+
+  function render(query = "") {
+    const q = query.trim().toLowerCase();
+    const filtered = data.filter(item =>
+      item.term.toLowerCase().includes(q) ||
+      item.meaning.toLowerCase().includes(q) ||
+      item.analog.toLowerCase().includes(q)
+    );
+
+    grid.innerHTML = filtered.map((item, i) => {
+      const originalIndex = data.indexOf(item) + 1;
+      return `
+        <div class="card">
+          <div class="num">№ ${originalIndex}</div>
+          <div class="term">${highlight(item.term, q)}</div>
+          <div class="meaning">${highlight(item.meaning, q)}</div>
+          <div class="analog">${highlight(item.analog, q)}</div>
+        </div>
+      `;
+    }).join("");
+
+    counter.textContent = `Показано: ${filtered.length} из ${data.length}`;
+    empty.style.display = filtered.length ? "none" : "block";
+  }
+
+  search.addEventListener("input", e => render(e.target.value));
+  render();
+</script>
+</body>
+</html>
